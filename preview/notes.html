@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-zHnecOCnmhl5frXYU05JjGVoB+Dsa1XNxdatK8bKjWk=&#x27;; style-src &#x27;sha256-fa5OghnlU/T4eAom9vWG3e5ZMWSVaZaW3bBi6wc5Zvs=&#x27;; connect-src &#x27;none&#x27;; object-src &#x27;none&#x27;; form-action &#x27;none&#x27;; base-uri &#x27;none&#x27;">
+<title>دفتر أفكاري</title><style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;background:#eef2fa;color:#14243b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:20px}
+main{width:100%;max-width:540px;width:min(100%,540px);background:#fff;border:1px solid #dce4f2;border-radius:24px;padding:clamp(20px,6vw,42px);box-shadow:0 16px 36px #16345418}
+header{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.meta{margin:0;color:#33496b;font-size:.9rem;font-weight:700}.pill{background:#e5f3ea;color:#1e5633;border-radius:999px;padding:5px 12px;font-size:.8rem}
+h1{font-size:clamp(2rem,7vw,3rem);margin:10px 0 18px;line-height:1.16;overflow-wrap:anywhere}
+.counter{border-radius:16px;background:#edf4ff;padding:20px;text-align:center;margin-block:16px}.counter p{margin:0;color:#344c6d}
+output{display:block;font:800 clamp(3rem,15vw,5.25rem)/1.12 system-ui,sans-serif;color:#154487;font-variant-numeric:tabular-nums}
+.buttons{display:flex;gap:10px;flex-wrap:wrap;margin-block-start:18px}button{flex:1 1 140px;min-height:48px;padding:10px 14px;border-radius:12px;font:700 1rem system-ui;cursor:pointer;overflow-wrap:anywhere}
+.add{background:#124889;color:#fff;border:1px solid #124889}.reset{background:#fff;border:1px solid #8ba1c2;color:#1e3d63}
+button:focus-visible{outline:3px solid #965b00;outline-offset:3px}button:active{filter:brightness(.92)}
+footer{margin:19px 0 0;color:#465a77;font-size:.82rem;overflow-wrap:anywhere}
+
+[hidden]{display:none!important}main h2{margin:16px 0 8px;overflow-wrap:anywhere}
+label{display:block;font-weight:750;margin:12px 0 8px}textarea{width:100%;padding:12px;border:1px solid #8397b6;border-radius:12px;font:1rem/1.55 system-ui;color:#193454;resize:vertical;min-height:94px}
+textarea:focus-visible{outline:3px solid #965b00;outline-offset:3px}
+.notes-list{list-style:none;padding:0;display:grid;gap:8px}.notes-list li{overflow-wrap:anywhere;background:#edf4ff;padding:10px;border-radius:10px;white-space:pre-wrap}
+.status{min-height:26px;color:#17467d;margin-block-start:12px}.status:empty{margin-block-start:0}
+.notice{font-size:.88rem;color:#415170;line-height:1.5}
+</style></head>
+<body><main id="app" data-storage="notes-demo">
+<header><p class="meta">مساحة العمل</p><span class="pill">بلا اتصال</span></header>
+<h1>دفتر أفكاري</h1>
+<section id="write-view"><h2 id="write-title" tabindex="-1">اكتب ملاحظة</h2>
+<form id="editor" novalidate><label for="entry">ملاحظتك</label>
+<textarea id="entry" maxlength="240" aria-describedby="privacy" rows="3"></textarea>
+<p class="notice" id="privacy">محفوظة بهالمتصفح فقط. لا تكتب كلمات مرور أو معلومات حسّاسة.</p><div class="buttons">
+<button class="add" type="submit">احفظ الملاحظة</button>
+<button class="reset" id="open-list" type="button">افتح القائمة</button></div></form></section>
+<section id="list-view" hidden><h2 id="list-title" tabindex="-1">الملاحظات المحفوظة</h2>
+<p id="empty">لسه ما في ملاحظات.</p><ul id="rows" class="notes-list"></ul>
+<div class="buttons"><button class="reset" id="back" type="button">رجوع للكتابة</button></div></section>
+<p class="status" id="status" role="status" data-invalid="اكتب نصاً بين ١ و٢٤٠ محرفاً." data-saved="انحفظت الملاحظة." data-unavailable="التخزين مو متاح. ما انحفظت الملاحظة." data-full="القائمة مليانة: الحد ٤٠ ملاحظة."></p>
+<footer><bdi>AI Code 0.3</bdi> · <bdi>فاضل كنجو</bdi></footer>
+</main><script>
+'use strict';
+const id = name => document.getElementById(name);
+const key = 'aicode:notes:v1:' + id('app').dataset.storage;
+const status = id('status');
+const form = id('editor');
+const text = id('entry');
+const rows = id('rows');
+const empty = id('empty');
+const normalize = value => typeof value === 'string' ? value.trim() : '';
+const limit = 240;
+const max = 40;
+const blocked = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
+function read() {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return [];
+    if (raw.length > 70000) throw new Error('DATA_LIMIT');
+    const v = JSON.parse(raw);
+    if (!Array.isArray(v) || v.length > max || !v.every(item =>
+        typeof item === 'string' && item.length >= 1 && item.length <= limit && !blocked.test(item))) {
+        throw new Error('DATA_SHAPE');
+    }
+    return v;
+}
+function report(kind) { status.textContent = status.dataset[kind] || ''; }
+function view(list) {
+    id('write-view').hidden = list;
+    id('list-view').hidden = !list;
+    id(list ? 'list-title' : 'write-title').focus();
+    if (list) refresh();
+}
+function refresh() {
+    rows.textContent = '';
+    try {
+        const existing = read();
+        for (const note of existing) {
+            const li = document.createElement('li');
+            li.textContent = note;
+            rows.append(li);
+        }
+        empty.hidden = existing.length > 0;
+        return true;
+    } catch (_) { empty.hidden = true; report('unavailable'); return false; }
+}
+form.addEventListener('submit', event => {
+    event.preventDefault();
+    const value = normalize(text.value);
+    if (!value || value.length > limit || blocked.test(value)) { report('invalid'); return; }
+    try {
+        const existing = read();
+        if (existing.length >= max) { report('full'); return; }
+        localStorage.setItem(key, JSON.stringify([value, ...existing]));
+    } catch (_) { report('unavailable'); return; }
+    text.value = '';
+    report('saved');
+    view(true);
+});
+id('open-list').addEventListener('click', () => { report(''); view(true); });
+id('back').addEventListener('click', () => { report(''); view(false); });
+</script></body></html>

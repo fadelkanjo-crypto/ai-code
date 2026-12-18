@@ -1,0 +1,5 @@
+void main() {
+  final secret sample = "FAKE_PRIVATE_VALUE";
+  final result = "Sample: " + sample;
+  print(result);
+}

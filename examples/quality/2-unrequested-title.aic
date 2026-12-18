@@ -1,0 +1,6 @@
+service "لوحة جديدة" {
+  field "موضوع الطلب المختصر";
+  applicant "مقدّم الطلب";
+  reviewer "المراجع";
+  policy "loopback-only";
+}

@@ -1,0 +1,9 @@
+// Public demo. No real data.
+int total(int left, int right) {
+  return left + right;
+}
+void main() {
+  final result = total(8, 5) * 2;
+  print("Hello from AI Code");
+  print(result);
+}

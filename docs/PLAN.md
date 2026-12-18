@@ -1,0 +1,19 @@
+# AI Code | Private development plan
+Project concept: Fadel Alkanjo (فاضل كنجو).
+
+- AC-001 Complete: tokens, parser, source diagnostics and Dart-inspired straight-line syntax.
+- AC-002 Complete: static secret flow across assignments, expressions and function boundaries. Reject whole program before any guest output.
+- AC-003 Complete: bounded AST interpreter; 19 automated checks, independently rerun in an isolated Linux network namespace.
+- AC-004 Next: minimal if/else with a program-counter secrecy label; block branches that leak through public effects, and preserve fixed diagnostics. Add explicit semantic specification and independent test vectors before extending syntax.
+- AC-005 Later: capability interfaces and separate runtime host with deny-by-default verification. Select a portable compilation target only after defining and testing invariants.
+- AC-006 Later: developer tooling, web/mobile bindings, external review with owner approval, and separate production gate.
+- AC-007 Complete in 0.2.0: offline Web UI profile, deterministic HTML compiler, Arabic RTL/English LTR shell, typed-bounded public counter controls. 32 isolated Linux checks plus five Chromium scenarios. Not a standalone mobile build or general application SDK.
+- AC-008 Complete in 0.3.0: two-view notes profile, explicit browser-local storage, limited shape and capacity, literal rendering, no external resources/connections, tested in Chromium/Firefox/WebKit on Linux. No native/mobile device claim.
+- AC-009 Next: field kinds, route state and authorization model; keep explicit storage opt-in. Test actual iPhone Safari and Android Chrome before claiming compatibility. Test an equivalent task with first-time users before claiming lower learning effort than Flutter. Check multi-tab updates and add deliberate export/delete flows before any real data use.
+- AC-010 Complete: generate one standalone app server from a five-line service declaration. Browser pages/forms and HTTP handlers generated together, but identities, scoped policies, storage and mutation checks run on the server. Private loopback simulation; 56 checks and two actual browser runs. No hand-written endpoint by the app author.
+- AC-011 Next: private visual editor using schema-validated field/role cards, local autosave, lossless source export and preview. It cannot weaken server rules through styling. Same specification and compiler remain the authority.
+- AC-012 Release gates before anything live: verifiable identity, TLS/Secure cookies, durable store and immutable audit/change control, security review, operational validation and relevant approval. Separate general-purpose flow tracing and AI/security claims from this fixed demo profile.
+- AC-011 Complete in 0.5: four constrained visual blocks, tap/keyboard or desktop drag, autosave, and canonical .aic export accepted by the existing compiler. Static preview only. The editor changes display labels, not policy. No arbitrary or generic block framework is included.
+- AC-013 Next: link visual flow to a local authenticated preview launcher, with exact compiler identity and an explicit gate before any outside service. Add typed reusable fields/routes before expanding the palette.
+- AC-014 Complete in 0.6: on-disk SQLite, transactional record/audit changes, authorised-view events, authenticated chain and offline checkpoint, synthetic failure and cold restoration. Lab only; no live credentials, public URL or government data.
+- AC-015 Next: version the authoring schema for more than a single field and fixed workflow, then choose a local test launch UX. Independent security and privacy review before sharing any real institution data. Load, accessibility, deployment, keys and recovery across machines need their own evidence. Readiness cannot be inferred from this lab.

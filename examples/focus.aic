@@ -1,0 +1,7 @@
+screen "دقائق التركيز" {
+  locale "ar";
+  counter 0;
+  button "أضف ٥ دقايق" adds 5;
+  button "أضف ١٠ دقايق" adds 10;
+  reset "إعادة الضبط";
+}

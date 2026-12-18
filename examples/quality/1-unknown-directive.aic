@@ -1,0 +1,6 @@
+service "طلبات تجريبية" {
+  network "عنوان الطلب";
+  applicant "مقدّم الطلب";
+  reviewer "المراجع";
+  policy "loopback-only";
+}

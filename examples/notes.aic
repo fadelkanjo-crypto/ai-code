@@ -1,0 +1,7 @@
+notes "دفتر أفكاري" {
+  locale "ar";
+  storage "notes-demo";
+  input "ملاحظتك";
+  save "احفظ الملاحظة";
+  list "افتح القائمة";
+}
